@@ -1,0 +1,86 @@
+# Keep Formula/helmwart.rb in step with the helmwart release on npm.
+#
+# Runs every three hours and on demand. When npm's `latest` is newer than the
+# formula, it regenerates the formula from the public tarballs, checks it with
+# ruby -c, brew style, brew audit, a real brew install and brew test, then
+# commits "helmwart <version>" to main with this workflow's own GITHUB_TOKEN.
+# No personal token, no secret, nothing from any private repository.
+name: Update formula
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish (blank = npm latest)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-formula
+  cancel-in-progress: false
+
+jobs:
+  update:
+    # Only on main of this repository: never from a fork or a side branch.
+    if: github.repository == 'KodyMike/homebrew-helmwart' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      HOMEBREW_NO_ANALYTICS: "1"
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      # Checks this tap out into the workspace, links it as kodymike/helmwart
+      # and runs `brew trust` on it.
+      - name: Set up Homebrew and this tap
+        id: brew
+        uses: Homebrew/actions/setup-homebrew@adc387859055a3361ce97cd8b835d79563269a3f # main, 2026-12-18
+
+      - name: Check npm and regenerate the formula
+        id: gen
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ -n "$INPUT_VERSION" ]; then
+            node scripts/update-formula.mjs --version "$INPUT_VERSION"
+          else
+            node scripts/update-formula.mjs
+          fi
+
+      - name: Check the new formula
+        if: steps.gen.outputs.changed == 'true'
+        env:
+          TAP: ${{ steps.brew.outputs.tap-name }}
+          VERSION: ${{ steps.gen.outputs.version }}
+        run: |
+          ruby -c Formula/helmwart.rb
+          brew style "$TAP"
+          brew audit --strict --online --formula "$TAP/helmwart"
+          brew install --formula "$TAP/helmwart"
+          brew test "$TAP/helmwart"
+          helmwart --version | grep -F "$VERSION"
+
+      - name: Commit and push
+        if: steps.gen.outputs.changed == 'true'
+        env:
+          VERSION: ${{ steps.gen.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/helmwart.rb
+          git commit -m "helmwart $VERSION"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.https://github.com/.extraheader=$auth" push origin HEAD:main
