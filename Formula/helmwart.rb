@@ -16,23 +16,23 @@ class Helmwart < Formula
 
   on_macos do
     on_arm do
-      url "https://registry.npmjs.org/@helmwart/cli-darwin-arm64/-/cli-darwin-arm64-0.5.17.tgz"
-      sha256 "5dc513152d2f67a1f16bb15beba6b065b468886ae25080bdefd01ffb870efa63"
+      url "https://registry.npmjs.org/@helmwart/cli-darwin-arm64/-/cli-darwin-arm64-0.5.18.tgz"
+      sha256 "bb1609220d3bf384f117f892aa72f0440aa044537bd625db948ea95911a2cb23"
     end
     on_intel do
-      url "https://registry.npmjs.org/@helmwart/cli-darwin-x64/-/cli-darwin-x64-0.5.17.tgz"
-      sha256 "41626be57e88d803891e2771f7f4d0b748b6e0284f5dcfbb88369b8cfd0a0c4c"
+      url "https://registry.npmjs.org/@helmwart/cli-darwin-x64/-/cli-darwin-x64-0.5.18.tgz"
+      sha256 "3149e0c3b26eb4178df5bd1e36d8c12eb0397afa4247f891d66bcd00249f805b"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://registry.npmjs.org/@helmwart/cli-linux-arm64/-/cli-linux-arm64-0.5.17.tgz"
-      sha256 "c5c65f818b95fb134e85e9f02a89b238a4b753e438e96c20579c317eeaf3a794"
+      url "https://registry.npmjs.org/@helmwart/cli-linux-arm64/-/cli-linux-arm64-0.5.18.tgz"
+      sha256 "44bc235ca890582f13bbba52543608ce3186fd487fe7bee93f71c0164a694f84"
     end
     on_intel do
-      url "https://registry.npmjs.org/@helmwart/cli-linux-x64/-/cli-linux-x64-0.5.17.tgz"
-      sha256 "e84089d276312cf3c1ccdafaf87800fe4b5b036619505b132dbb040cf945cc5d"
+      url "https://registry.npmjs.org/@helmwart/cli-linux-x64/-/cli-linux-x64-0.5.18.tgz"
+      sha256 "3439f8d6915eb5d4c7fba809e8ff45405caa9514847b3c6f8b9be64f74d9b458"
     end
   end
 
